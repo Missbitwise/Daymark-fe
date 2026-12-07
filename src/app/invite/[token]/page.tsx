@@ -1,0 +1,7 @@
+"use client";
+import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
+import { api } from "@/lib/api";
+import { ProtectedRoute } from "@/app/auth-guards";
+export default function InvitationPage(){return <ProtectedRoute><InvitationContent/></ProtectedRoute>}
+function InvitationContent(){const {token}=useParams<{token:string}>();const [inviter,setInviter]=useState<any>(null),[error,setError]=useState(""),[done,setDone]=useState(false);useEffect(()=>{api<any>(`/friends/invitation/${token}`).then(r=>setInviter(r.inviter)).catch(e=>setError(e.message))},[token]);const request=async()=>{try{await api("/friends/requests",{method:"POST",body:JSON.stringify({receiverId:inviter.id})});setDone(true)}catch(e){setError((e as Error).message)}};return <main className="auth-page"><a className="brand" href="/app"><span className="brand-mark">d</span> daymark</a><section className="auth-modal auth-page-card"><div className="eyebrow">DAYMARK INVITATION</div><h2>Connect with a friend.</h2>{error?<div className="form-error">{error}</div>:inviter?<><p><b>{inviter.first_name||inviter.username}</b> invited you to connect on Daymark.</p><p>Sending a request lets them accept or decline. Opening this link does not create a friendship.</p>{done?<div className="status-pill">Friend request sent</div>:<button className="button modal-submit" onClick={()=>void request()}>Send friend request</button>}</>:<p>Checking invitation…</p>}<a className="text-link" href="/app?view=friends">Go to Friends</a></section></main>}
