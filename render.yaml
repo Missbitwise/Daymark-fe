@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: daymark-fe-static
+    runtime: static
+    buildCommand: npm run build
+    staticPublishPath: out
+    envVars:
+      - key: NEXT_PUBLIC_API_URL
+        sync: false
+      - key: NEXT_PUBLIC_GOOGLE_CLIENT_ID
+        sync: false
+    routes:
+      - type: rewrite
+        source: /notes/*
+        destination: /notes/__note__/
+      - type: rewrite
+        source: /invite/*
+        destination: /invite/__invitation__/
